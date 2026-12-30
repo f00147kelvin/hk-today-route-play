@@ -1,11 +1,11 @@
-[
+﻿[
   {
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
       "package_name": "hk.todayroute.app",
       "sha256_cert_fingerprints": [
-        "REPLACE_WITH_YOUR_GOOGLE_PLAY_APP_SIGNING_SHA256_FINGERPRINT"
+        "09:B4:55:0F:94:E2:1C:CA:42:36:B5:6A:CF:6E:A0:20:92:45:E7:6C:96:BC:62:F2:3D:53:52:69:16:95:3D:00"
       ]
     }
   }
