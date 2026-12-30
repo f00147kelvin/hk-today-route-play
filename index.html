@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#080c14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="今日行邊" />
+  <title>今日行邊｜全港實時路線比較</title>
+  <link rel="manifest" href="./manifest.webmanifest?v=1" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png?v=1" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1" />
+  <link rel="stylesheet" href="./styles.css?v=1" />
+</head>
+<body>
+  <!-- Car Cockpit Ambient Lighting Layers (pointer-events: none) -->
+  <div class="ambient-layer" id="ambientLayer" aria-hidden="true">
+    <div class="ambient-top-strip" id="ambientTopStrip"></div>
+    <div class="ambient-top-wash" id="ambientTopWash"></div>
+    <div class="ambient-side-aura" id="ambientSideAura"></div>
+  </div>
+  <main class="app-shell">
+    <!-- Compact Header with Top Refresh Button -->
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-icon-img" src="./icons/icon-192.png?v=1" alt="今日行邊" />
+        <div>
+          <div class="brand-title">今日行邊</div>
+          <div class="brand-sub" id="lastCheckedText">載入中...</div>
+        </div>
+      </div>
+      <button class="toll-pill-btn" id="openTollBoardBtn" type="button" aria-label="實時分時段隧道費">
+        <span class="toll-pill-dot" id="tollPillDot"></span>
+        <span class="toll-pill-icon" id="tollPillIcon">🚗</span>
+        <span class="toll-pill-text">隧道費</span>
+      </button>
+      <div class="topbar-actions">
+        <button class="refresh-top-btn" id="topRefreshBtn" aria-label="重新整理">🔄 更新</button>
+        <button class="icon-btn" id="openSettingsBtn" aria-label="設定">⚙️</button>
+      </div>
+    </header>
+
+<!-- Horizontal Multi-Trip Tabs (Up to 10 Trips, swipeable left/right) -->
+    <nav class="trip-tabs-strip" id="tripTabsStrip" aria-label="行程切換"></nav>
+
+    <!-- Active Trip Bar: Origin -> Destination + Quick Manage / Add Route / Share -->
+    <section class="route-header" id="routeHeaderBar">
+      <div class="trip-inline" style="min-width:0;flex:1;">
+        <span id="originLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">沙田市中心</span>
+        <span class="trip-arrow">➔</span>
+        <span id="destLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">中環</span>
+      </div>
+      <div class="trip-actions-row">
+        <button class="mini-action-btn primary" id="openAddRouteBtn" type="button">➕ 路線</button>
+        <button class="mini-action-btn" id="openEditTripBtn" type="button">✏️</button>
+        <button class="mini-action-btn" id="shareTripBtn" type="button">🔗</button>
+      </div>
+    </section>
+
+    <!-- Instant Paste-Link-Only Quick Check Panel (Far-Left Tab, Auto-Collapses After Query) -->
+    <section class="quick-check-panel" id="quickCheckPanel">
+      <div class="quick-collapsed-bar" id="quickCollapsedBar" style="display:none;">
+        <div class="quick-collapsed-info" id="quickCollapsedInfo" role="button" tabindex="0">
+          <span class="quick-trip-banner-route" id="quickCollapsedTitle">⚡ 快速查詢</span>
+          <span class="quick-trip-banner-count" id="quickCollapsedCount" style="display:none;"></span>
+        </div>
+        <div class="quick-collapsed-actions">
+          <button class="mini-action-btn primary" id="quickExpandBtn" type="button">🔍 查新 ▾</button>
+          <button class="mini-action-btn danger" id="quickCollapsedClearBtn" type="button" aria-label="清除">✕</button>
+        </div>
+      </div>
+      <div class="quick-expandable-body" id="quickExpandableBody">
+        <div class="quick-panel-head">
+          <span class="quick-panel-title">⚡ 快速查詢（Google Maps 分享直入／貼上連結）</span>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <button class="mini-action-btn" id="quickCollapseBtn" type="button" style="display:none;">▲ 收起</button>
+            <button class="mini-action-btn danger" id="quickClearBtn" type="button" style="display:none;">✕ 清除</button>
+          </div>
+        </div>
+        <div class="quick-input-row">
+          <input class="form-input quick-url-input" id="quickUrlInput" type="text" inputmode="url" placeholder="喺 Google Maps 按「分享 ➔ 今日行邊」自動貼入，或手動貼上連結..." />
+          <button class="quick-paste-btn" id="quickPasteBtn" type="button">📋 貼上</button>
+        </div>
+        <div class="quick-actions-row">
+          <button class="save-btn quick-go-btn" id="quickAnalyzeBtn" type="button">🔍 即睇路況及 CCTV</button>
+        </div>
+        <div class="form-status-box" id="quickStatusBox" style="margin:6px 0 0;"></div>
+        <div class="quick-trip-banner" id="quickTripBanner"></div>
+        <div class="short-link-helper" id="quickShortLinkHelper" style="margin:6px 0 0;">
+          <div>📱 短連結未能自動展開，按下面用瀏覽器打開後複製頂部完整網址貼返入上面即刻搞掂：</div>
+          <a class="short-link-btn" id="quickOpenShortLinkBtn" href="#" target="_blank" rel="noopener">🌐 在瀏覽器展開連結 ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Only shown when Demo Simulation is active -->
+    <div class="demo-active-bar" id="demoActiveBar">
+      <span id="demoActiveText">模擬測試模式</span>
+      <button class="demo-exit-btn" id="exitDemoBtn">返回真實路況</button>
+    </div>
+
+    <!-- Candidate Routes (Up to 10 per Trip) Ranked Fastest-First with 2-Row CCTV & Conditional Yellow/Red Evidence -->
+    <section class="routes-list" id="routesList"></section>
+
+    <!-- Minimal 1-Line Footer -->
+    <footer class="footer-meta" id="footerMeta">非官方程式 · 數據源自 DATA.GOV.HK · CCTV 每 2 分鐘更新 · 撳圖放大</footer>
+  </main>
+
+  <!-- Add / Edit Trip Modal (Max 10 Trips) -->
+  <div class="modal-backdrop" id="tripModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="tripModalTitle">➕ 新增行程</h3>
+        <button class="icon-btn" id="closeTripModalBtn" aria-label="關閉">✕</button>
+      </div>
+      <div class="form-field">
+        <label for="tripOriginInput">起點名稱（提醒自己出發位）</label>
+        <input class="form-input" id="tripOriginInput" type="text" maxlength="24" placeholder="例如：沙田市中心 / 屋企 / 屯門市中心" />
+      </div>
+      <div class="form-field">
+        <label for="tripDestInput">終點名稱（提醒自己目的地）</label>
+        <input class="form-input" id="tripDestInput" type="text" maxlength="24" placeholder="例如：中環 / 公司 / 機場" />
+      </div>
+      <div id="tripRoutesManageWrap" style="display:none;">
+        <div class="form-field" style="margin-bottom:6px;">
+          <label id="tripRoutesManageLabel">此行程嘅候選路線（最多 10 條）</label>
+        </div>
+        <div class="route-manage-list" id="tripRoutesManageList"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:6px;">
+        <button class="save-btn" id="saveTripBtn" style="flex:1;margin-top:0;">💾 儲存行程</button>
+        <button class="mini-action-btn danger" id="deleteTripBtn" type="button" style="display:none;padding:0 14px;border-radius:12px;">🗑 刪除行程</button>
+      </div>
+      <div id="manualImportWrap" style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.16);display:none;">
+        <div class="form-field" style="margin-bottom:6px;">
+          <label for="manualImportInput">📥 或貼上朋友 WhatsApp 分享嘅行程連結直接匯入</label>
+          <textarea class="form-textarea" id="manualImportInput" style="min-height:54px;" placeholder="直接貼上成段 WhatsApp 分享訊息或 ?import=... 連結"></textarea>
+        </div>
+        <button class="mini-action-btn primary" id="manualImportBtn" type="button" style="width:100%;padding:9px;font-size:12.5px;">📥 解析並匯入此分享行程</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Route Modal (Paste Google Maps Share Link, Up to 10 Routes per Trip) -->
+  <div class="modal-backdrop" id="addRouteModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="addRouteModalTitle">➕ 新增行車路線</h3>
+        <button class="icon-btn" id="closeAddRouteBtn" aria-label="關閉">✕</button>
+      </div>
+      <div class="form-field">
+        <label for="routeNameInput">路線名稱（留空會自動以主要幹道命名）</label>
+        <input class="form-input" id="routeNameInput" type="text" maxlength="28" placeholder="例如：屯門公路 ➔ 青馬大橋 / 獅子山隧道" />
+      </div>
+      <div class="form-field">
+        <label for="routeUrlInput">貼上 Google Maps 分享路徑連結</label>
+        <textarea class="form-textarea" id="routeUrlInput" placeholder="直接貼上 Google Maps「分享路徑」文字或網址（https://maps.app.goo.gl/... 或 https://www.google.com/maps/dir/...）"></textarea>
+        <div class="form-hint">系統會自動追蹤香港行車路線，從全港 800+ 個運輸署實時探測器及 1,000+ 支高清 CCTV 中，自動抽出 4 個代表性同向路段、最高／最低位、慢車 CCTV、精選沿途 CCTV 及隧道費。</div>
+      </div>
+      <div class="form-status-box" id="addRouteStatus"></div>
+      <div class="short-link-helper" id="shortLinkHelper">
+        <div>📱 <strong>點樣 3 秒展開短連結：</strong>先按下面按鈕用瀏覽器打開路線，等畫面跳轉完成後複製頂部完整網址（<code>www.google.com/maps/dir/...</code>）貼返入上面即刻搞掂！</div>
+        <a class="short-link-btn" id="openShortLinkBtn" href="#" target="_blank" rel="noopener">🌐 在瀏覽器展開連結 ↗</a>
+      </div>
+      <div id="routePreviewBox" class="form-status-box" style="margin-top:4px;"></div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button class="save-btn" id="analyzeAndAddRouteBtn" style="flex:1;margin-top:0;">🔍 分析此路線</button>
+        <button class="save-btn" id="confirmAddRouteBtn" style="display:none;flex:1;margin-top:0;background:linear-gradient(135deg,#16a34a,#15803d);">✅ 確認加入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Demo Drawer -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>⚙️ 設定</h3>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="關閉">✕</button>
+      </div>
+      <div class="setting-row">
+        <div>開 App 自動更新路況</div>
+        <input type="checkbox" id="autoCheckToggle" />
+      </div>
+      <div class="setting-row">
+        <div>每 1 分鐘自動更新及惡化彈窗（僅開著 App 時）</div>
+        <input type="checkbox" id="autoMonitorToggle" />
+      </div>
+      <div class="setting-row">
+        <div>惡化時自動廣東話讀出</div>
+        <input type="checkbox" id="autoSpeakToggle" />
+      </div>
+      <div class="setting-row app-download-box" id="cloudSyncBox">
+        <div class="app-download-title">☁️ Google 帳戶一鍵雲端同步（換手機自動還原）</div>
+        <div class="app-download-hint" id="cloudSyncDesc">免記密碼，一撳選取手機已登入嘅 Gmail 帳戶，自動跨裝置備份你嘅行程同路線（唔登入亦可 100% 離線本機使用）。</div>
+        <div id="cloudSignedOutWrap" style="margin-top:6px;">
+          <div id="googleOneTapBtnWrap" style="display:flex;justify-content:center;margin-bottom:6px;"></div>
+          <button class="app-dl-btn share" id="cloudLoginBtn" type="button" style="width:100%;">🔑 用 Google 帳戶一鍵登入同步</button>
+        </div>
+        <div id="cloudSignedInWrap" style="display:none;margin-top:6px;">
+          <div id="cloudUserLabel" style="font-size:12.5px;font-weight:800;color:#86efac;margin-bottom:6px;"></div>
+          <div class="app-download-actions">
+            <button class="app-dl-btn install" id="cloudSyncNowBtn" type="button">🔄 立即同步</button>
+            <button class="app-dl-btn" id="cloudSignOutBtn" type="button" style="background:rgba(148,163,184,0.16);border-color:rgba(148,163,184,0.35);color:#cbd5e1;">🚪 登出</button>
+          </div>
+          <button class="chip" id="cloudDeleteBtn" type="button" style="margin-top:6px;width:100%;border-color:rgba(239,68,68,0.45);color:#fca5a5;font-size:11.5px;">🗑 永久刪除雲端同步資料及帳號</button>
+        </div>
+        <div class="form-status-box" id="cloudSyncStatus" style="margin:6px 0 0;"></div>
+      </div>
+      <div class="setting-row theme-ambient-box">
+        <div class="setting-section-title">🎨 外觀模式（日間 / 夜間）</div>
+        <div class="theme-mode-row" id="themeModeRow">
+          <button class="chip" type="button" data-theme="dark">🌙 夜間模式</button>
+          <button class="chip" type="button" data-theme="day">☀️ 日間模式</button>
+          <button class="chip" type="button" data-theme="auto">🌗 自動日夜</button>
+        </div>
+        <div class="setting-section-title" style="margin-top:8px;">🚘 車廂氣氛燈效果</div>
+        <div class="ambient-mode-row" id="ambientModeRow">
+          <button class="chip" type="button" data-ambient="off">🚫 關閉</button>
+          <button class="chip" type="button" data-ambient="solid">💡 單色</button>
+          <button class="chip" type="button" data-ambient="gradient">🌈 漸變</button>
+          <button class="chip" type="button" data-ambient="breathe">✨ 呼吸</button>
+        </div>
+        <div class="ambient-swatches-wrap" id="ambientSwatchesWrap">
+          <div class="ambient-sub-label" id="ambientSwatchLabel">揀選氣氛燈顏色：</div>
+          <div class="ambient-swatches" id="ambientSwatches"></div>
+          <div class="ambient-intensity-wrap">
+            <div class="ambient-intensity-head">
+              <span class="ambient-sub-label" style="margin:0;">氣氛燈亮度</span>
+              <span class="ambient-brightness-val" id="ambientBrightnessVal">100%</span>
+            </div>
+            <div class="ambient-slider-row">
+              <span class="ambient-slider-ico">🔅</span>
+              <input type="range" id="ambientBrightnessSlider" class="ambient-slider" min="15" max="150" step="1" value="100" aria-label="氣氛燈亮度調節" />
+              <span class="ambient-slider-ico">🔆</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="setting-row app-download-box">
+        <a class="guide-open-btn" id="openGuideBrowserBtn" href="./guide.html" target="_blank" rel="noopener">
+          <span>📖 使用教學（一步一步學用《今日行邊》）</span>
+          <span class="guide-open-arrow">開瀏覽器 ↗</span>
+        </a>
+      </div>
+      <div class="setting-row app-download-box">
+        <div class="app-download-title">📲 分享《今日行邊》Google Play 版</div>
+        <div class="app-download-url-row">
+          <a class="app-download-url" id="appDownloadUrlLink" href="https://play.google.com/store/apps/details?id=hk.todayroute.app" target="_blank" rel="noopener">https://play.google.com/store/apps/details?id=hk.todayroute.app</a>
+          <button class="app-dl-copy-btn" id="copyAppUrlBtn" type="button">📋 複製</button>
+        </div>
+        <div class="app-download-actions">
+          <button class="app-dl-btn share" id="shareAppDownloadBtn" type="button">📤 分享 Play Store 連結</button>
+          <a class="app-dl-btn install" id="ratePlayStoreBtn" href="https://play.google.com/store/apps/details?id=hk.todayroute.app" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">⭐ 去 Google Play 評分</a>
+        </div>
+      </div>
+      <div class="setting-row" style="flex-direction:column;align-items:stretch;">
+        <button class="chip" id="testAlertPopupBtn" type="button" style="width:100%;border-color:rgba(239,68,68,0.5);color:#fecaca;">🔔 測試「路況惡化彈窗＋震動提示」</button>
+        <button class="chip" id="resetDefaultTripBtn" type="button" style="margin-top:6px;width:100%;border-color:rgba(148,163,184,0.35);color:#cbd5e1;">↺ 還原「沙田市中心 ➔ 中環」示範過海路線</button>
+        <a class="chip" href="./privacy.html" target="_blank" rel="noopener" style="margin-top:6px;width:100%;text-align:center;text-decoration:none;border-color:rgba(56,189,248,0.35);color:#93c5fd;">🔒 私隱政策及免責聲明（Privacy Policy）</a>
+        <div style="margin-top:8px;font-size:11px;color:#94a3b8;line-height:1.45;">
+          免責聲明：本程式並非香港特別行政區政府或運輸署官方應用程式。實時車速、CCTV 及車位資料源自 DATA.GOV.HK 政府開放數據，僅供行車參考。
+        </div>
+      </div>
+      <button class="save-btn" id="saveSettingsBtn">💾 儲存並更新</button>
+    </div>
+  </div>
+
+  <!-- Real-Time Time-Varying Tunnel Toll Board Modal -->
+  <div class="modal-backdrop" id="tollBoardModal">
+    <div class="modal-sheet">
+      <div class="modal-header" style="margin-bottom:8px;">
+        <h3>🚧 分時段隧道實時收費</h3>
+        <button class="icon-btn" id="closeTollBoardBtn" aria-label="關閉">✕</button>
+      </div>
+      <div class="toll-board-clock" id="tollBoardClock">🕒 計算中...</div>
+      <div class="vehicle-picker-row" id="vehiclePickerRow" role="tablist" aria-label="選擇車種"></div>
+      <div class="toll-board-list" id="tollBoardList"></div>
+      <div class="toll-board-footnote">按運輸署易通行（HKeToll）官方分時段收費表實時計算，以過收費點時間為準。固定收費隧道（城隧／獅隧／青沙／香隧 $8、大老山 $20）不隨時間變動。</div>
+    </div>
+  </div>
+
+  <!-- CCTV Zoom Modal -->
+  <div class="modal-backdrop" id="cctvModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="cctvModalTitle">CCTV 實時快拍</h3>
+        <button class="icon-btn" id="closeCctvBtn" aria-label="關閉">✕</button>
+      </div>
+      <img id="cctvModalImg" class="cctv-modal-img" alt="CCTV Snapshot" />
+    </div>
+  </div>
+
+  <!-- Route Escalation Alert Pop-up Modal -->
+  <div class="modal-backdrop" id="escalationModal" style="align-items:center;">
+    <div class="alert-modal-sheet" id="escalationSheet">
+      <div class="alert-badge" id="escalationBadge">🚨 路況惡化警報</div>
+      <h2 class="alert-title" id="escalationTitle">偵測到道路由暢順轉為擠塞！</h2>
+      <ul class="alert-list" id="escalationList"></ul>
+      <button class="alert-btn-stay" id="closeEscalationBtn" type="button">知道了，暫時不更改</button>
+      <div class="alert-routes-label" id="escalationRoutesLabel">🧭 或揀選此行程其他路線（即時開 Google Maps）：</div>
+      <div class="alert-route-choices" id="escalationRouteChoices"></div>
+    </div>
+  </div>
+
+  <!-- In-App Share Import Modal (works reliably even inside WhatsApp Custom Tabs / WebView!) -->
+  <div class="modal-backdrop" id="importTripModal" style="align-items:center;">
+    <div class="modal-sheet" style="border-radius:18px;max-width:440px;">
+      <div class="modal-header">
+        <h3>📥 匯入分享行程</h3>
+        <button class="icon-btn" id="closeImportTripBtn" aria-label="關閉">✕</button>
+      </div>
+      <div id="importTripSummary" style="font-size:13.5px;color:#e2e8f0;line-height:1.5;margin-bottom:10px;"></div>
+      <div class="form-status-box" id="importTripStatus"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="save-btn" id="confirmImportTripBtn" style="flex:1;margin-top:0;">✅ 立即匯入</button>
+        <button class="mini-action-btn" id="cancelImportTripBtn" type="button" style="padding:0 16px;border-radius:12px;">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-banner" id="toastBanner"></div>
+
+  <script src="./route-engine.js?v=1"></script>
+  <script src="./cloud-sync.js?v=1"></script>
+  <script src="./app.js?v=1"></script>
+</body>
+</html>
