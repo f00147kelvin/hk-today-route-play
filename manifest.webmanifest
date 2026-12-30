@@ -1,0 +1,51 @@
+{
+  "id": "hk.todayroute.app",
+  "name": "今日行邊｜香港實時路況・CCTV・隧道費",
+  "short_name": "今日行邊",
+  "description": "香港全港實時交通路況、沿途高清 CCTV、分時段隧道費、終點車位、同向快相及沿途公廁比較（非政府官方程式，數據源自 DATA.GOV.HK）。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080c14",
+  "theme_color": "#080c14",
+  "lang": "zh-HK",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png?v=55",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png?v=55",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-192.png?v=55",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png?v=55",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": {
+      "title": "shared_title",
+      "text": "shared_text",
+      "url": "shared_url"
+    }
+  },
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  }
+}
