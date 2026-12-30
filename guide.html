@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#080c14" />
+  <title>今日行邊｜圖解使用教學（最新完整版）</title>
+  <link rel="icon" type="image/png" href="./icons/icon-192.png?v=55" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=55" />
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: #111827;
+      --surface-2: #182234;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans HK", "PingFang HK", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px 14px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .hero-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .hero-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+    }
+    .hero-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 900;
+    }
+    .hero-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .back-pill {
+      flex-shrink: 0;
+      text-decoration: none;
+      color: #e0f2fe;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 13px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .mode-tabs {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+    }
+    .progress-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #93c5fd;
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #10b981, #38bdf8);
+      transition: width 0.25s ease;
+    }
+    .step-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      margin-top: 11px;
+      padding-bottom: 2px;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .step-strip::-webkit-scrollbar { display: none; }
+    .step-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .step-chip.active {
+      border-color: rgba(56, 189, 248, 0.72);
+      background: rgba(56, 189, 248, 0.18);
+      color: #ffffff;
+    }
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .step-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+    .step-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .step-kicker {
+      font-size: 11px;
+      font-weight: 900;
+      color: #38bdf8;
+      letter-spacing: 0.04em;
+    }
+    .step-title {
+      margin: 2px 0 0;
+      font-size: 15.5px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.35;
+    }
+    .step-summary {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .shot-wrap {
+      margin-top: 12px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      background: #050810;
+      position: relative;
+      cursor: zoom-in;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .shot-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .shot-zoom-hint {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background: rgba(8, 12, 20, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #e2e8f0;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .step-bullets {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+    .step-bullets code {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #bae6fd;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: inherit;
+      font-weight: 700;
+    }
+    .tip-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 12px;
+      color: #fde68a;
+      line-height: 1.45;
+    }
+    .wizard-nav {
+      display: flex;
+      gap: 8px;
+    }
+    .nav-btn {
+      flex: 1;
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .nav-prev {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .nav-prev:disabled { opacity: 0.38; cursor: not-allowed; }
+    .nav-next {
+      border: none;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+    }
+    .faq-title {
+      margin: 0 0 10px;
+      font-size: 14.5px;
+      font-weight: 900;
+    }
+    details.faq-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    details.faq-item:last-child { margin-bottom: 0; }
+    details.faq-item summary {
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #f1f5f9;
+    }
+    details.faq-item p {
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .footer-cta {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffffff;
+      background: linear-gradient(135deg, #10b981, #0284c7);
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.25);
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    /* Fullscreen Lightbox for Screenshot Zoom */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(2, 6, 23, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      gap: 10px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 84vh;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7);
+    }
+    .lightbox-close {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 7px 18px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="card">
+      <div class="hero-top">
+        <div class="hero-brand">
+          <img class="hero-icon" src="./icons/icon-192.png?v=55" alt="今日行邊" />
+          <div>
+            <h1 class="hero-title">《今日行邊》圖解使用教學</h1>
+            <p class="hero-sub">附實機箭咀截圖 · Google Maps 分享直入指南</p>
+          </div>
+        </div>
+        <a class="back-pill" href="./index.html">← 返 App</a>
+      </div>
+
+      <div class="mode-row">
+        <div class="mode-tabs">
+          <button id="modeWizardBtn" class="mode-btn active" type="button">一步一步睇</button>
+          <button id="modeAllBtn" class="mode-btn" type="button">展開全部 8 步</button>
+        </div>
+        <span id="progressLabel" class="progress-label">步驟 1 / 8</span>
+      </div>
+
+      <div class="progress-track">
+        <div id="progressBar" class="progress-fill" style="width:11.1%;"></div>
+      </div>
+
+      <nav id="stepStrip" class="step-strip" aria-label="教學步驟導覽"></nav>
+    </header>
+
+    <main id="stepsContainer" class="steps-list"></main>
+
+    <div id="wizardControls" class="wizard-nav">
+      <button id="prevStepBtn" class="nav-btn nav-prev" type="button">← 上一步</button>
+      <button id="nextStepBtn" class="nav-btn nav-next" type="button">下一步 →</button>
+    </div>
+
+    <section class="card">
+      <h2 class="faq-title">❓ 常見問題</h2>
+      <details class="faq-item">
+        <summary>點解我喺 Google Maps 撳「分享」見唔到《今日行邊》？</summary>
+        <p>從 Google Play 安裝《今日行邊》後，系統分享選單會自動出現「今日行邊」Icon。如果未安裝或用緊 iPhone，只要喺 Google Maps 撳「📋 複製連結」，再返嚟《今日行邊》撳「📋 貼上」一樣秒速查到！</p>
+      </details>
+      <details class="faq-item">
+        <summary>呢個 App 要唔要收費、登記帳號或者入信用卡？</summary>
+        <p>完全唔使！《今日行邊》100% 免費，直接接駁香港運輸署開放數據，無須登入，所有自訂行程同路線只儲存喺你自己部手機。</p>
+      </details>
+      <details class="faq-item">
+        <summary>熄咗 App 之後會唔會背景彈通知或者食電？</summary>
+        <p>唔會！每 1 分鐘自動更新同塞車彈窗只會喺你「開住個 App」嗰陣運作；一收埋或關閉 App 就會完全停止，唔會騷擾你亦唔會額外耗電。</p>
+      </details>
+      <details class="faq-item">
+        <summary>點解撳 Google Maps 導航有時自動避開咗收費隧道？</summary>
+        <p>如果你手機 Google Maps 之前開過「✓ 避開收費站」，Android 版 Google Maps 會記住該選項；只要喺 Google Maps 路線選項入面取消「避開收費站」一次，以後就會跟足每條路線嘅收費／免費設定。</p>
+      </details>
+      <details class="faq-item">
+        <summary>點樣手動更新最新版本？</summary>
+        <p>App 會喺背景自動更新；平時只要拉低重整或撳右上角「🔄 更新」再重新開關一次 App，見到底部版本號更新即代表已經係最新版。</p>
+      </details>
+    </section>
+
+    <a class="footer-cta" href="./index.html">🚗 學識晒！立即返回《今日行邊》</a>
+    <div class="footer-note">《今日行邊》Google Play 版 · 香港運輸署實時路況 · CCTV · 車位 · 快相 · 公廁 · 分時段隧道費</div>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-label="放大截圖">
+    <img id="lightboxImg" src="" alt="放大截圖" />
+    <button class="lightbox-close" id="lightboxClose" type="button">✕ 關閉放大圖</button>
+  </div>
+
+  <script>
+    const STEPS = [
+      {
+        num: 1,
+        short: "1. Google Maps 分享",
+        icon: "🗺️",
+        title: "Google Maps 喺邊度撳「分享」？（一步一步圖解）",
+        summary: "唔使手動抄地址！喺 Google Maps 揀好目的地或路線，2 步直入《今日行邊》即刻睇晒路況、CCTV 同替代路線。",
+        img: "./guide-img/step1-gmaps-share.jpg?v=91",
+        bullets: [
+          "<strong>方法 A（分享成條路線）</strong>：喺 Google Maps 撳「路線」規劃好後，將底部按鈕列（<code>▲ 開始</code> 隔離）向左掃就會見到 <code>🔗 分享</code>（紅框位置）；或者撳右上角 <code>⋮</code>（黃圈位置）➔ 選「<strong>分享路線</strong>」。",
+          "<strong>方法 B（只分享單一目的地）</strong>：直接喺 Google Maps 搜尋任何地點，喺地點卡片底部撳 <code>🔗 分享</code>，系統會自動用你手機現時 GPS 位置作為起點！",
+          "<strong>第 2 步直入 App</strong>：彈出系統分享選單後，直接撳綠色框 <code>今日行邊</code> Icon，就會自動貼入並開始分析（未裝 PWA 或 iPhone 用戶可撳 <code>📋 複製連結</code> 再返 App 貼上）。"
+        ],
+        tip: "💡 提示：支援短連結（maps.app.goo.gl/...）同完整網址，亦支援自己加咗中途點嘅路線！"
+      },
+      {
+        num: 2,
+        short: "2. 快速查詢",
+        icon: "⚡",
+        title: "⚡ 快速查詢：自動搵齊收費／$0 免隧道費替代路線",
+        summary: "臨時想去新地方唔使建立常行行程，分享入嚟自動幫你比較晒原路線同其他替代路線！",
+        img: "./guide-img/step3-quick.jpg?v=91",
+        bullets: [
+          "<strong>箭咀 ①</strong>：頂部最左邊係 <code>⚡ 快速查詢</code> 專屬分頁（Google Maps 分享入嚟會自動跳去呢度）。",
+          "<strong>箭咀 ②</strong>：系統會同時列出你原本分享嘅路線，加埋其他收費隧道或 <code>$0 免隧道費</code> 替代路線並列比較。",
+          "<strong>箭咀 ③</strong>：查完後輸入框會<strong>自動收起成一行</strong>，唔會霸位；想查新地方只需撳 <code>🔍 查新 ▾</code> 展開，或者撳右邊 <code>✕</code> 清除。"
+        ]
+      },
+      {
+        num: 3,
+        short: "3. 睇路況 CCTV",
+        icon: "📹",
+        title: "一眼睇懂最快推薦、4 段車速同 2 行實時 CCTV",
+        summary: "結合香港運輸署實時探測器同高清快拍，開車前 3 秒決定今日行邊條路！",
+        img: "./guide-img/step4-dashboard.jpg?v=91",
+        bullets: [
+          "<strong>箭咀 ① / ②</strong>：估計最快嘅路線自動置頂標示 <code>★ 最快推薦</code>，右上角顯示實時預計分鐘＋紅黃綠燈狀態（🟢暢順 / 🟡慢車 / 🔴塞車）。",
+          "<strong>4 段幹道車速＋▲高▼低位</strong>：一眼睇晒沿途邊段暢順、邊個位塞緊。",
+          "<strong>箭咀 ③</strong>：一排過 4 個實戰按鈕（<code>🧭 Google Maps</code> 導航、<code>🅿️ 車位</code>、<code>📸 快相</code>、<code>🚻 公廁</code>）。",
+          "<strong>箭咀 ④</strong>：沿途實時 CCTV 按起點 ➔ 終點順序排列（有慢車時會自動加開「慢車鏡頭」行），<strong>撳圖即時放大</strong>！"
+        ]
+      },
+      {
+        num: 4,
+        short: "4. 車位快相公廁",
+        icon: "🚻",
+        title: "一排過查「終點車位、同向快相、沿途公廁＋縮圖」",
+        summary: "全部直接喺 CCTV 上面展開，唔會彈走畫面，睇完即刻撳導航！",
+        img: "./guide-img/step5-tools.jpg?v=91",
+        bullets: [
+          "<strong>箭咀 ①（🅿️ 車位）</strong>：即時顯示終點附近運輸署空置車位、限高同 EV 充電位（自動跟隨你揀嘅車種，且嚴格分開維港兩岸）。",
+          "<strong>箭咀 ②（📸 快相）</strong>：只顯示<strong>沿途同方向</strong>嘅固定偵速相機同衝紅燈相機（反方向唔會干擾你），支援一撳睇街景。",
+          "<strong>箭咀 ③（🚻 公廁雙模式）</strong>：包含食環署公廁＋油站洗手間，一撳切換 <code>公廁（兜路最少）</code> 同 <code>公廁（沿途各段）</code>（最多 8 個），每個附有 <code>前段 / 中段 / 尾段</code> 標示。",
+          "<strong>箭咀 ④（路線縮圖）</strong>：左邊縮圖標示綠點起點、紅點終點同 <strong>★ 兜路位置</strong>，撳圖或撳「🧭 經此去」即時導航！"
+        ]
+      },
+      {
+        num: 5,
+        short: "5. 實時隧道費",
+        icon: "🚧",
+        title: "頂欄「🚗 隧道費」— 實時分時段收費＋車種全線同步",
+        summary: "隨時撳頂欄中間膠囊掣，即時掌握西隧、紅隧、東隧同大欖隧道嘅當前價錢同下個時段！",
+        img: "./guide-img/step6-tolls.jpg?v=91",
+        bullets: [
+          "<strong>箭咀 ①</strong>：跳秒時鐘＋每 15 秒自動更新倒數，內置 <strong>2026／2027 香港公眾假期</strong>及每 2 分鐘過渡升減價公式。",
+          "<strong>箭咀 ②</strong>：頂部一撳切換 5 種車種（<code>🚗 私家車</code> / <code>🏍️ 電單車</code> / <code>🚕 的士</code> / <code>🚚 貨車</code> / <code>🚌 巴士</code>），切換後<strong>所有路線卡隧道費＋終點車位會即時同步更新</strong>！",
+          "<strong>箭咀 ③</strong>：清楚顯示每條隧道現時收費、時段標籤及仲有幾多分鐘轉價。"
+        ]
+      },
+      {
+        num: 6,
+        short: "6. 常行行程",
+        icon: "📍",
+        title: "建立常行行程（最多 10 個）＆ 加候選路線（最多 10 條）",
+        summary: "返工、接送小朋友、假日常去地方可以預先存低幾條候選行法，每日一撳即比較！",
+        img: "./guide-img/step7-add-route.jpg?v=91",
+        bullets: [
+          "<strong>新增／管理行程</strong>：撳頂部分頁最右邊 <code>＋ 新增行程</code> 建立行程；揀中行程後可撳 <code>◀</code> / <code>▶</code> 調整左右次序，或撳 <code>✏️</code> 改名／刪除路線。",
+          "<strong>箭咀 ①（貼上路線連結）</strong>：撳行程列 <code>➕ 路線</code>，貼上 Google Maps 分享連結（亦可自訂路線名稱）。",
+          "<strong>箭咀 ②（一撳分析加入）</strong>：撳 <code>🔍 分析此路線</code>，系統自動配對同向探測器、CCTV 同隧道費（亦可一撳切換收費／免費），確認後撳 <code>✅ 確認加入</code>。"
+        ]
+      },
+      {
+        num: 7,
+        short: "7. 塞車彈窗",
+        icon: "🚨",
+        title: "每分鐘自動監察＋塞車即時彈窗改行",
+        summary: "擺喺車架開住 App，每 1 分鐘自動刷新路況；一偵測到前面轉慢或撞車，即刻彈窗幫你轉路！",
+        img: "./guide-img/step8-alert.jpg?v=91",
+        bullets: [
+          "<strong>自動惡化警報</strong>：道路由 🟢 暢順轉為 🟡 慢車／🔴 撞車塞車時，會震動並彈出警報（可喺 ⚙️ 開啟廣東話語音讀出）。",
+          "<strong>箭咀 ①</strong>：想繼續行原本條路，直接撳 <code>知道了，暫時不更改</code> 關閉提示。",
+          "<strong>箭咀 ②</strong>：想即刻改道，撳下面標示 <code>★ 最快推薦</code> 路線右邊嘅 <code>🧭 改行</code>，即刻跳入 Google Maps 導航！"
+        ]
+      },
+      {
+        num: 8,
+        short: "8. 氣氛燈／分享",
+        icon: "✨",
+        title: "日間／夜間模式、車廂氣氛燈 ＆ 一撳分享畀親友",
+        summary: "喺 ⚙️ 設定自由調校日夜主題同車廂氣氛燈，亦可以 3 秒分享行程或成個 App 畀屋企人朋友！",
+        img: "./guide-img/step9-settings-share.jpg?v=91",
+        bullets: [
+          "<strong>箭咀 ①（日夜模式）</strong>：支援 <code>🌙 夜間</code>、<code>☀️ 日間</code> 同 <code>🌗 自動日夜</code>（日間高對比度防反光，夜晚護眼）。",
+          "<strong>箭咀 ②（車廂氣氛燈）</strong>：支援單色、漸變同呼吸氣氛燈效果（零錄音權限，保護私隱），仲有<strong>亮度滑桿（15%–150%）</strong>任你微調。",
+          "<strong>箭咀 ③（一撳分享）</strong>：撳 <code>📤 分享 Play Store 連結</code> 或 <code>📋 複製</code> 傳去 WhatsApp；亦可以喺主畫面行程列撳 <code>🔗</code> 分享整套路線畀家人直接匯入！"
+        ]
+      }
+    ];
+
+    let mode = "wizard";
+    let currentStep = 0;
+
+    const stepStrip = document.getElementById("stepStrip");
+    const stepsContainer = document.getElementById("stepsContainer");
+    const wizardControls = document.getElementById("wizardControls");
+    const prevBtn = document.getElementById("prevStepBtn");
+    const nextBtn = document.getElementById("nextStepBtn");
+    const progressLabel = document.getElementById("progressLabel");
+    const progressBar = document.getElementById("progressBar");
+    const modeWizardBtn = document.getElementById("modeWizardBtn");
+    const modeAllBtn = document.getElementById("modeAllBtn");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxClose = document.getElementById("lightboxClose");
+
+    function openLightbox(src, alt) {
+      lightboxImg.src = src;
+      lightboxImg.alt = alt || "放大截圖";
+      lightbox.classList.add("open");
+    }
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+    }
+    lightboxClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+
+    function renderStepCard(step) {
+      return `
+        <article class="card">
+          <div class="step-head">
+            <div class="step-icon-box">${step.icon}</div>
+            <div style="min-width:0;flex:1;">
+              <div class="step-kicker">STEP ${step.num} / ${STEPS.length}</div>
+              <h2 class="step-title">${step.title}</h2>
+              <p class="step-summary">${step.summary}</p>
+            </div>
+          </div>
+          <div class="shot-wrap" data-zoom-src="${step.img}" data-zoom-alt="${step.title}">
+            <img src="${step.img}" alt="${step.title}" loading="eager" />
+            <span class="shot-zoom-hint">🔍 撳圖放大</span>
+          </div>
+          <ul class="step-bullets">
+            ${step.bullets.map((b) => `<li>${b}</li>`).join("")}
+          </ul>
+          ${step.tip ? `<div class="tip-box">${step.tip}</div>` : ""}
+        </article>`;
+    }
+
+    function bindZoomHandlers() {
+      stepsContainer.querySelectorAll(".shot-wrap[data-zoom-src]").forEach((el) => {
+        el.addEventListener("click", () => openLightbox(el.dataset.zoomSrc, el.dataset.zoomAlt));
+      });
+    }
+
+    function render() {
+      modeWizardBtn.classList.toggle("active", mode === "wizard");
+      modeAllBtn.classList.toggle("active", mode === "all");
+
+      stepStrip.innerHTML = STEPS.map((s, idx) => {
+        const active = mode === "wizard" && idx === currentStep;
+        return `<button type="button" class="step-chip ${active ? "active" : ""}" data-idx="${idx}">${s.short}</button>`;
+      }).join("");
+
+      stepStrip.querySelectorAll(".step-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentStep = Number(btn.dataset.idx);
+          mode = "wizard";
+          render();
+        });
+      });
+
+      if (mode === "wizard") {
+        stepsContainer.innerHTML = renderStepCard(STEPS[currentStep]);
+        wizardControls.style.display = "flex";
+        prevBtn.disabled = currentStep === 0;
+        nextBtn.textContent =
+          currentStep === STEPS.length - 1
+            ? "✅ 睇完！重新由第 1 步睇"
+            : `下一步：${STEPS[currentStep + 1].short} →`;
+        progressLabel.textContent = `步驟 ${currentStep + 1} / ${STEPS.length}`;
+        progressBar.style.width = `${((currentStep + 1) / STEPS.length) * 100}%`;
+      } else {
+        stepsContainer.innerHTML = STEPS.map(renderStepCard).join("");
+        wizardControls.style.display = "none";
+        progressLabel.textContent = `全部 ${STEPS.length} 個步驟`;
+        progressBar.style.width = "100%";
+      }
+      bindZoomHandlers();
+    }
+
+    modeWizardBtn.addEventListener("click", () => { mode = "wizard"; render(); });
+    modeAllBtn.addEventListener("click", () => { mode = "all"; render(); });
+    prevBtn.addEventListener("click", () => {
+      if (currentStep > 0) {
+        currentStep -= 1;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+    nextBtn.addEventListener("click", () => {
+      currentStep = currentStep === STEPS.length - 1 ? 0 : currentStep + 1;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    render();
+  </script>
+</body>
+</html>
