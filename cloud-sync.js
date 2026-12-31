@@ -1,16 +1,14 @@
 (() => {
-  // Google Play Edition: Native Google One Tap (Gmail Account Picker) + Free Supabase Cloud Sync
-  // - Zero password typing: calls Google Identity Services native account selector on Android/Web
+  // Google Play Edition: Free Supabase Cross-Phone Cloud Sync ($0/month, strict per-user RLS)
+  // - Sign in or auto-register in 1 step with Gmail/Email + 6-digit Sync Password (zero credit card, works inside Android APK & Web!)
   // - Guest mode works 100% offline/locally without forcing login
-  // - Includes Play-Store-required 1-tap Cloud Account & Data Deletion
+  // - Includes Play-Store-required 1-tap permanent Cloud Account & Data Deletion
 
   const CONFIG = {
     PLAY_PACKAGE_ID: "hk.todayroute.app",
     PLAY_STORE_URL: "https://play.google.com/store/apps/details?id=hk.todayroute.app",
-    // Fill these 2 values once you create your free Google OAuth Web Client ID + free Supabase project:
-    GOOGLE_CLIENT_ID: "",
-    SUPABASE_URL: "",
-    SUPABASE_ANON_KEY: "",
+    SUPABASE_URL: "https://uefgrxvfylrvwfgtgngd.supabase.co",
+    SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVlZmdyeHZmeWxydndmZ3RnbmdkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2NTQ0NjcsImV4cCI6MjExNDIzMDQ2N30.VRnqiJPwmLKsC_-0ajp6eG-ST4xeKECYnXqoWaPGBr0",
   };
 
   const SESSION_KEY = "hk_play_cloud_session_v1";
@@ -36,7 +34,7 @@
   }
 
   function isConfigured() {
-    return Boolean(CONFIG.GOOGLE_CLIENT_ID && CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY);
+    return Boolean(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY);
   }
 
   function emitStatus(state, msg) {
@@ -81,37 +79,56 @@
     }
   }
 
-  async function exchangeGoogleIdToken(idToken) {
-    emitStatus("loading", "正在驗證 Google 帳戶並還原雲端行程...");
-    const resp = await fetch(`${CONFIG.SUPABASE_URL}/auth/v1/token?grant_type=id_token`, {
-      method: "POST",
-      headers: sbHeaders(false),
-      body: JSON.stringify({ provider: "google", id_token: idToken }),
-    });
-    if (!resp.ok) {
-      const txt = await resp.text().catch(() => "");
-      throw new Error(`Google 登入失敗 (${resp.status})${txt ? ": " + txt.slice(0, 60) : ""}`);
+  async function signInOrRegister(email, pin, currentTrips, currentPrefs) {
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanPin = String(pin || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      emitStatus("error", "請輸入有效嘅電郵地址（例如 xxx@gmail.com）");
+      return false;
     }
-    const data = await resp.json();
-    saveSession({
-      access_token: data.access_token,
-      refresh_token: data.refresh_token,
-      expires_at: Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600),
-      user: {
-        id: data.user?.id,
-        email: data.user?.email || "",
-        name: data.user?.user_metadata?.full_name || data.user?.email || "Google 用戶",
-        avatar: data.user?.user_metadata?.avatar_url || "",
-      },
-    });
-    await pullFromCloud();
+    if (cleanPin.length < 6) {
+      emitStatus("error", "請輸入至少 6 位數字／字母嘅同步密碼");
+      return false;
+    }
+    emitStatus("loading", "正在連線雲端驗證帳戶並同步行程...");
+    try {
+      const resp = await fetch(`${CONFIG.SUPABASE_URL}/functions/v1/sync-auth`, {
+        method: "POST",
+        headers: sbHeaders(false),
+        body: JSON.stringify({ action: "signin_or_register", email: cleanEmail, pin: cleanPin }),
+      });
+      const json = await resp.json().catch(() => ({}));
+      if (!resp.ok || !json.ok || !json.session || !json.session.access_token) {
+        emitStatus("error", json.error || `雲端登入失敗 (${resp.status})`);
+        return false;
+      }
+      const data = json.session;
+      saveSession({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        expires_at: Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600),
+        user: {
+          id: data.user?.id,
+          email: data.user?.email || cleanEmail,
+          name: data.user?.email || cleanEmail,
+        },
+      });
+      const cloudRow = await pullFromCloud();
+      if (!cloudRow && Array.isArray(currentTrips) && currentTrips.length > 0) {
+        await pushToCloud(currentTrips, currentPrefs || {});
+      }
+      return true;
+    } catch (err) {
+      emitStatus("error", err?.message || "未能連線雲端伺服器，請檢查網絡");
+      return false;
+    }
   }
 
   async function pullFromCloud() {
     if (!session || !isConfigured()) return null;
     const ok = await refreshSessionIfNeeded();
     if (!ok) {
-      emitStatus("signed_out", "登入已過期，請重新一鍵登入 Google");
+      emitStatus("signed_out", "登入已過期，請重新輸入電郵同同步密碼登入");
       return null;
     }
     emitStatus("syncing", "正在從雲端同步行程...");
@@ -124,9 +141,9 @@
     const row = Array.isArray(rows) && rows[0] ? rows[0] : null;
     if (row && Array.isArray(row.trips) && row.trips.length > 0 && typeof onRestoreCb === "function") {
       onRestoreCb(row.trips, row.prefs || null);
-      emitStatus("synced", "已從雲端還原你的所有行程！");
+      emitStatus("synced", "☁️ 已從雲端還原你的所有行程！");
     } else {
-      emitStatus("synced", "已登入 Google，之後修改行程會自動備份到雲端");
+      emitStatus("synced", "☁️ 已開啟雲端同步，之後修改行程會自動備份");
     }
     return row;
   }
@@ -172,78 +189,21 @@
       return true;
     }
     const ok = await refreshSessionIfNeeded();
-    if (ok) {
-      const uid = encodeURIComponent(session.user.id);
-      await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/user_sync_state?user_id=eq.${uid}`, {
-        method: "DELETE",
+    if (ok && session && session.access_token) {
+      await fetch(`${CONFIG.SUPABASE_URL}/functions/v1/sync-auth`, {
+        method: "POST",
         headers: sbHeaders(true),
+        body: JSON.stringify({ action: "delete_account" }),
       }).catch(() => {});
     }
     saveSession(null);
-    if (window.google && window.google.accounts && window.google.accounts.id) {
-      window.google.accounts.id.disableAutoSelect();
-    }
-    emitStatus("signed_out", "已永久刪除雲端同步行程並登出");
+    emitStatus("signed_out", "已永久刪除雲端同步帳號及行程資料");
     return true;
   }
 
   function signOut() {
     saveSession(null);
-    if (window.google && window.google.accounts && window.google.accounts.id) {
-      window.google.accounts.id.disableAutoSelect();
-    }
-    emitStatus("signed_out", "已登出 Google 帳戶（本機行程仍然保留）");
-  }
-
-  function loadGisScript() {
-    return new Promise((resolve, reject) => {
-      if (window.google && window.google.accounts && window.google.accounts.id) return resolve();
-      const s = document.createElement("script");
-      s.src = "https://accounts.google.com/gsi/client";
-      s.async = true;
-      s.defer = true;
-      s.onload = () => resolve();
-      s.onerror = () => reject(new Error("未能載入 Google 登入服務，請檢查網絡連線"));
-      document.head.appendChild(s);
-    });
-  }
-
-  async function promptGoogleOneTap(btnContainerEl) {
-    if (!isConfigured()) {
-      emitStatus("unconfigured", "尚未綁定 Google OAuth Client ID（完成設定後即可一鍵選取 Gmail 帳戶同步）");
-      return;
-    }
-    try {
-      await loadGisScript();
-      window.google.accounts.id.initialize({
-        client_id: CONFIG.GOOGLE_CLIENT_ID,
-        callback: async (res) => {
-          if (!res || !res.credential) return;
-          try {
-            await exchangeGoogleIdToken(res.credential);
-          } catch (err) {
-            emitStatus("error", err.message || "Google 登入失敗");
-          }
-        },
-        auto_select: false,
-        cancel_on_tap_outside: true,
-        use_fedcm_for_prompt: true,
-      });
-      if (btnContainerEl) {
-        btnContainerEl.innerHTML = "";
-        window.google.accounts.id.renderButton(btnContainerEl, {
-          theme: "filled_blue",
-          size: "large",
-          shape: "pill",
-          text: "signin_with",
-          locale: "zh_HK",
-          width: 260,
-        });
-      }
-      window.google.accounts.id.prompt();
-    } catch (err) {
-      emitStatus("error", err.message || "無法開啟 Google 帳戶選擇器");
-    }
+    emitStatus("signed_out", "已登出雲端同步（手機本機行程仍然保留）");
   }
 
   window.HKCloudSync = {
@@ -257,10 +217,10 @@
         emitStatus("synced", `已登入 ${session.user?.email || ""}`);
         pullFromCloud().catch(() => {});
       } else {
-        emitStatus(isConfigured() ? "signed_out" : "unconfigured", "");
+        emitStatus("signed_out", "");
       }
     },
-    promptGoogleOneTap,
+    signInOrRegister,
     pullFromCloud,
     pushToCloud,
     schedulePush,
