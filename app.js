@@ -3562,7 +3562,8 @@
     const cInWrap = document.getElementById("cloudSignedInWrap");
     const cUserLbl = document.getElementById("cloudUserLabel");
     const cStatus = document.getElementById("cloudSyncStatus");
-    const cOneTapWrap = document.getElementById("googleOneTapBtnWrap");
+    const cEmailInput = document.getElementById("cloudEmailInput");
+    const cPinInput = document.getElementById("cloudPinInput");
     const cLoginBtn = document.getElementById("cloudLoginBtn");
     const cSyncNowBtn = document.getElementById("cloudSyncNowBtn");
     const cSignOutBtn = document.getElementById("cloudSignOutBtn");
@@ -3570,10 +3571,10 @@
 
     function updateCloudUI({ state, msg, session }) {
       const signedIn = Boolean(session && session.user);
-      if (cOutWrap) cOutWrap.style.display = signedIn ? "none" : "block";
+      if (cOutWrap) cOutWrap.style.display = signedIn ? "none" : "flex";
       if (cInWrap) cInWrap.style.display = signedIn ? "block" : "none";
       if (cUserLbl && signedIn) {
-        cUserLbl.textContent = `✅ 已登入：${session.user.email || session.user.name || "Google 帳戶"}`;
+        cUserLbl.textContent = `✅ 已雲端同步：${session.user.email || session.user.name || "雲端帳戶"}`;
       }
       if (cStatus) {
         if (!msg) {
@@ -3585,6 +3586,7 @@
           cStatus.textContent = msg;
         }
       }
+      if (cLoginBtn) cLoginBtn.disabled = state === "loading";
     }
 
     window.HKCloudSync.init({
@@ -3607,18 +3609,25 @@
         }
         renderTripTabs();
         runCheck(true);
-        showToast("☁️ 已從 Google 帳戶還原你嘅全部行程！");
+        showToast("☁️ 已從雲端還原你嘅全部行程！");
       },
     });
 
-    if (cLoginBtn) cLoginBtn.addEventListener("click", () => window.HKCloudSync.promptGoogleOneTap(cOneTapWrap));
+    if (cLoginBtn) {
+      cLoginBtn.addEventListener("click", async () => {
+        const em = cEmailInput ? cEmailInput.value : "";
+        const pn = cPinInput ? cPinInput.value : "";
+        const ok = await window.HKCloudSync.signInOrRegister(em, pn, trips, prefs);
+        if (ok && cPinInput) cPinInput.value = "";
+      });
+    }
     if (cSyncNowBtn) cSyncNowBtn.addEventListener("click", () => window.HKCloudSync.pushToCloud(trips, prefs));
     if (cSignOutBtn) cSignOutBtn.addEventListener("click", () => window.HKCloudSync.signOut());
     if (cDeleteBtn) {
       cDeleteBtn.addEventListener("click", async () => {
-        if (!confirm("確定永久刪除雲端同步行程並登出 Google 帳戶嗎？（手機本機行程唔會受影響）")) return;
+        if (!confirm("確定永久刪除雲端同步帳號及行程資料嗎？（手機本機行程唔會受影響）")) return;
         await window.HKCloudSync.deleteCloudData();
-        showToast("已刪除雲端同步資料");
+        showToast("已永久刪除雲端帳號及資料");
       });
     }
   }
