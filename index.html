@@ -191,11 +191,12 @@
         <input type="checkbox" id="autoSpeakToggle" />
       </div>
       <div class="setting-row app-download-box" id="cloudSyncBox">
-        <div class="app-download-title">☁️ Google 帳戶一鍵雲端同步（換手機自動還原）</div>
-        <div class="app-download-hint" id="cloudSyncDesc">免記密碼，一撳選取手機已登入嘅 Gmail 帳戶，自動跨裝置備份你嘅行程同路線（唔登入亦可 100% 離線本機使用）。</div>
-        <div id="cloudSignedOutWrap" style="margin-top:6px;">
-          <div id="googleOneTapBtnWrap" style="display:flex;justify-content:center;margin-bottom:6px;"></div>
-          <button class="app-dl-btn share" id="cloudLoginBtn" type="button" style="width:100%;">🔑 用 Google 帳戶一鍵登入同步</button>
+        <div class="app-download-title">☁️ Gmail／電郵跨手機雲端同步（換機自動還原）</div>
+        <div class="app-download-hint" id="cloudSyncDesc">輸入你嘅 Gmail 同 6 位數同步密碼（首次輸入會自動建立免費雲端帳戶；唔登入亦可 100% 離線本機使用）。</div>
+        <div id="cloudSignedOutWrap" style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+          <input class="form-input" id="cloudEmailInput" type="email" inputmode="email" autocomplete="email" placeholder="電郵地址（例如 xxx@gmail.com）" />
+          <input class="form-input" id="cloudPinInput" type="password" autocomplete="current-password" minlength="6" placeholder="同步密碼（至少 6 位數字或字母）" />
+          <button class="app-dl-btn share" id="cloudLoginBtn" type="button" style="width:100%;">☁️ 登入 / 啟用免費雲端同步</button>
         </div>
         <div id="cloudSignedInWrap" style="display:none;margin-top:6px;">
           <div id="cloudUserLabel" style="font-size:12.5px;font-weight:800;color:#86efac;margin-bottom:6px;"></div>
@@ -322,7 +323,7 @@
   <div class="toast-banner" id="toastBanner"></div>
 
   <script src="./route-engine.js?v=1"></script>
-  <script src="./cloud-sync.js?v=1"></script>
-  <script src="./app.js?v=3"></script>
+  <script src="./cloud-sync.js?v=4"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>
