@@ -1,4 +1,4 @@
-const CACHE_NAME = "hk-today-route-play-v1";
+const CACHE_NAME = "hk-today-route-play-v2";
 const SHELL = [
   "./",
   "./index.html",
